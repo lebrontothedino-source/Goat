@@ -1,0 +1,6 @@
+{
+  "name": "Clash",
+  "description": "Clash — 2D stickman arena fighter featuring 118 fighters, Season 1 Story Mode, Duels, RNG unboxing, Battle Pass, and live events.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

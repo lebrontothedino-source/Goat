@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Clash</string>
+    <string name="intro_title">Clash</string>
+    <string name="intro_studio">Nado.Studios</string>
+    <string name="intro_tap_continue">Tap anywhere to enter</string>
+    <string name="hub_title">CLASH</string>
+    <string name="hub_subtitle">SEASON 1 • STICKMAN ARENA</string>
+    <string name="hub_fight_now">FIGHT NOW</string>
+    <string name="hub_duels_cta">DUELS</string>
+    <string name="hub_fighter_select">ROSTER (118)</string>
+    <string name="hub_replay_intro">Replay Intro</string>
+    <string name="roster_title">118 FIGHTERS</string>
+    <string name="roster_search_hint">Search fighter, title, or weapon…</string>
+    <string name="roster_assign_p1">SET P1</string>
+    <string name="roster_assign_p2">SET CPU</string>
+    <string name="battle_paused">PAUSED</string>
+    <string name="battle_resume">RESUME</string>
+    <string name="battle_restart">REMATCH</string>
+    <string name="battle_exit">EXIT TO HUB</string>
+    <string name="battle_next_stage">NEXT CHALLENGER</string>
+    <string name="auth_sign_in_google">SIGN IN WITH GOOGLE</string>
+    <string name="auth_continue_guest">PLAY AS GUEST (OFFLINE)</string>
+    <string name="auth_guest_note">Local save only • Sign in with Google anytime for Duels, Trading &amp; Live Drops</string>
+    <string name="guest_banner_title">GUEST MODE • LOCAL SAVE ONLY</string>
+    <string name="auth_title">ENTER THE CLASH ARENA</string>
+    <string name="auth_subtitle">Sync fighters, Ranked Duels, Trading Server &amp; Live Drops across devices</string>
+</resources>

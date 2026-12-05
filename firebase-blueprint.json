@@ -1,0 +1,160 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated Clash player progression, coins, level, inventory, battle pass, and loadout.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "coins": { "type": "integer" },
+        "xp": { "type": "integer" },
+        "level": { "type": "integer" },
+        "rankPoints": { "type": "integer" },
+        "totalWins": { "type": "integer" },
+        "totalKos": { "type": "integer" },
+        "arcadeClears": { "type": "integer" },
+        "storyChapter": { "type": "integer" },
+        "battlePassXp": { "type": "integer" },
+        "battlePassPremium": { "type": "boolean" },
+        "claimedPassTiers": { "type": "array" },
+        "ownedFighterIds": { "type": "array" },
+        "ownedAccessories": { "type": "array" },
+        "ownedMutations": { "type": "array" },
+        "equippedAccessory": { "type": "string" },
+        "equippedMutation": { "type": "string" },
+        "healingPotions": { "type": "integer" },
+        "moneyBoostMatches": { "type": "integer" },
+        "strengthBoostMatches": { "type": "integer" },
+        "claimedDailyDay": { "type": "integer" },
+        "lastDailyClaimEpochDay": { "type": "integer" },
+        "completedQuests": { "type": "array" },
+        "claimedEasterEggs": { "type": "array" },
+        "selectedFighterId": { "type": "string" },
+        "selectedStage": { "type": "string" },
+        "highGraphics": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "coins", "xp", "level", "rankPoints", "createdAt", "updatedAt"]
+    },
+    "RankedProfile": {
+      "title": "RankedProfile",
+      "description": "Public PII-free fighter card for Ranked Leaderboard and Duels.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fighterName": { "type": "string" },
+        "selectedFighterId": { "type": "string" },
+        "equippedAccessory": { "type": "string" },
+        "equippedMutation": { "type": "string" },
+        "level": { "type": "integer" },
+        "rankPoints": { "type": "integer" },
+        "wins": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "fighterName", "selectedFighterId", "level", "rankPoints", "wins", "createdAt", "updatedAt"]
+    },
+    "DuelMatch": {
+      "title": "DuelMatch",
+      "description": "Online Duel matchmaking and ranked outcome record.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "challengerName": { "type": "string" },
+        "challengerFighterId": { "type": "string" },
+        "opponentUid": { "type": "string" },
+        "opponentName": { "type": "string" },
+        "opponentFighterId": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "COMPLETED"] },
+        "winnerUid": { "type": "string" },
+        "pointsDelta": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "challengerName", "challengerFighterId", "status", "createdAt", "updatedAt"]
+    },
+    "TradeListing": {
+      "title": "TradeListing",
+      "description": "Trading server listing for fighters and cosmetics.",
+      "type": "object",
+      "properties": {
+        "sellerUid": { "type": "string" },
+        "sellerName": { "type": "string" },
+        "offeredFighterId": { "type": "string" },
+        "offeredItemLabel": { "type": "string" },
+        "askingCoins": { "type": "integer" },
+        "wantedFighterId": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "SOLD", "CANCELLED"] },
+        "buyerUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["sellerUid", "sellerName", "offeredFighterId", "offeredItemLabel", "askingCoins", "status", "createdAt", "updatedAt"]
+    },
+    "LiveEvent": {
+      "title": "LiveEvent",
+      "description": "Admin-broadcasted live update or holiday event.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "versionTag": { "type": "string" },
+        "holidayTheme": { "type": "string" },
+        "featuredFighterId": { "type": "string" },
+        "bonusCoinsMult": { "type": "number" },
+        "active": { "type": "boolean" },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["title", "subtitle", "versionTag", "holidayTheme", "featuredFighterId", "bonusCoinsMult", "active", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "LiveStockDrop": {
+      "title": "LiveStockDrop",
+      "description": "Rare fighter dropped into live stock by admins/owners.",
+      "type": "object",
+      "properties": {
+        "fighterId": { "type": "string" },
+        "fighterName": { "type": "string" },
+        "rarity": { "type": "string" },
+        "priceCoins": { "type": "integer" },
+        "remainingStock": { "type": "integer" },
+        "maxStock": { "type": "integer" },
+        "updateNote": { "type": "string" },
+        "active": { "type": "boolean" },
+        "droppedByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()" }
+      },
+      "required": ["fighterId", "fighterName", "rarity", "priceCoins", "remainingStock", "maxStock", "updateNote", "active", "droppedByUid", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only user progression and inventory document."
+    },
+    "/ranked_profiles/{userId}": {
+      "schema": { "$ref": "#/entities/RankedProfile" },
+      "description": "Public PII-free fighter card for Ranked Duels and leaderboard."
+    },
+    "/duel_matches/{matchId}": {
+      "schema": { "$ref": "#/entities/DuelMatch" },
+      "description": "Online Duel challenges and completed ranked duel history."
+    },
+    "/trade_listings/{listingId}": {
+      "schema": { "$ref": "#/entities/TradeListing" },
+      "description": "Player-to-player Trading Server listings."
+    },
+    "/live_events/{eventId}": {
+      "schema": { "$ref": "#/entities/LiveEvent" },
+      "description": "Live update rollouts and holiday event banners managed by admins."
+    },
+    "/live_stock/{dropId}": {
+      "schema": { "$ref": "#/entities/LiveStockDrop" },
+      "description": "Limited rare fighter drops in live stock managed by admins."
+    }
+  }
+}

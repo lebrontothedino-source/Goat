@@ -1,0 +1,304 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        ('email_verified' in request.auth.token &&
+         request.auth.token.email_verified == true &&
+         'email' in request.auth.token &&
+         request.auth.token.email == 'lebrontothedino@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidStringList(listVal, maxLen) {
+      return listVal is list && listVal.size() <= maxLen && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 40 &&
+             data.coins is int && data.coins >= 0 && data.coins <= 10000000 &&
+             data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+             data.level is int && data.level >= 1 && data.level <= 999 &&
+             data.rankPoints is int && data.rankPoints >= 0 && data.rankPoints <= 100000 &&
+             data.totalWins is int && data.totalWins >= 0 &&
+             data.totalKos is int && data.totalKos >= 0 &&
+             data.arcadeClears is int && data.arcadeClears >= 0 &&
+             data.storyChapter is int && data.storyChapter >= 0 && data.storyChapter <= 50 &&
+             data.battlePassXp is int && data.battlePassXp >= 0 &&
+             data.battlePassPremium is bool &&
+             isValidStringList(data.claimedPassTiers, 40) &&
+             isValidStringList(data.ownedFighterIds, 200) &&
+             isValidStringList(data.ownedAccessories, 60) &&
+             isValidStringList(data.ownedMutations, 60) &&
+             data.equippedAccessory is string && data.equippedAccessory.size() <= 40 &&
+             data.equippedMutation is string && data.equippedMutation.size() <= 40 &&
+             data.healingPotions is int && data.healingPotions >= 0 && data.healingPotions <= 999 &&
+             data.moneyBoostMatches is int && data.moneyBoostMatches >= 0 && data.moneyBoostMatches <= 999 &&
+             data.strengthBoostMatches is int && data.strengthBoostMatches >= 0 && data.strengthBoostMatches <= 999 &&
+             data.claimedDailyDay is int && data.claimedDailyDay >= 0 && data.claimedDailyDay <= 30 &&
+             data.lastDailyClaimEpochDay is int && data.lastDailyClaimEpochDay >= 0 &&
+             isValidStringList(data.completedQuests, 60) &&
+             isValidStringList(data.claimedEasterEggs, 40) &&
+             data.selectedFighterId is string && data.selectedFighterId.size() >= 1 && data.selectedFighterId.size() <= 40 &&
+             data.selectedStage is string && data.selectedStage.size() >= 1 && data.selectedStage.size() <= 40 &&
+             data.highGraphics is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidRankedProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fighterName is string && data.fighterName.size() >= 1 && data.fighterName.size() <= 40 &&
+             data.selectedFighterId is string && data.selectedFighterId.size() >= 1 && data.selectedFighterId.size() <= 40 &&
+             data.equippedAccessory is string && data.equippedAccessory.size() <= 40 &&
+             data.equippedMutation is string && data.equippedMutation.size() <= 40 &&
+             data.level is int && data.level >= 1 && data.level <= 999 &&
+             data.rankPoints is int && data.rankPoints >= 0 && data.rankPoints <= 100000 &&
+             data.wins is int && data.wins >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidDuelMatch(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.challengerName is string && data.challengerName.size() >= 1 && data.challengerName.size() <= 40 &&
+             data.challengerFighterId is string && data.challengerFighterId.size() >= 1 && data.challengerFighterId.size() <= 40 &&
+             data.opponentUid is string && data.opponentUid.size() <= 128 &&
+             data.opponentName is string && data.opponentName.size() <= 40 &&
+             data.opponentFighterId is string && data.opponentFighterId.size() <= 40 &&
+             (data.status == 'OPEN' || data.status == 'COMPLETED') &&
+             data.winnerUid is string && data.winnerUid.size() <= 128 &&
+             data.pointsDelta is int && data.pointsDelta >= -200 && data.pointsDelta <= 200 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTradeListing(data) {
+      return data.sellerUid is string && data.sellerUid.size() >= 1 && data.sellerUid.size() <= 128 &&
+             data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 40 &&
+             data.offeredFighterId is string && data.offeredFighterId.size() >= 1 && data.offeredFighterId.size() <= 40 &&
+             data.offeredItemLabel is string && data.offeredItemLabel.size() >= 1 && data.offeredItemLabel.size() <= 80 &&
+             data.askingCoins is int && data.askingCoins >= 10 && data.askingCoins <= 100000 &&
+             data.wantedFighterId is string && data.wantedFighterId.size() <= 40 &&
+             (data.status == 'OPEN' || data.status == 'SOLD' || data.status == 'CANCELLED') &&
+             data.buyerUid is string && data.buyerUid.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLiveEvent(data) {
+      return data.title is string && data.title.size() >= 2 && data.title.size() <= 80 &&
+             data.subtitle is string && data.subtitle.size() >= 2 && data.subtitle.size() <= 160 &&
+             data.versionTag is string && data.versionTag.size() >= 2 && data.versionTag.size() <= 30 &&
+             data.holidayTheme is string && data.holidayTheme.size() >= 2 && data.holidayTheme.size() <= 40 &&
+             data.featuredFighterId is string && data.featuredFighterId.size() >= 1 && data.featuredFighterId.size() <= 40 &&
+             (data.bonusCoinsMult is float || data.bonusCoinsMult is int) && data.bonusCoinsMult >= 1.0 && data.bonusCoinsMult <= 5.0 &&
+             data.active is bool &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidLiveStock(data) {
+      return data.fighterId is string && data.fighterId.size() >= 1 && data.fighterId.size() <= 40 &&
+             data.fighterName is string && data.fighterName.size() >= 1 && data.fighterName.size() <= 50 &&
+             data.rarity is string && data.rarity.size() >= 2 && data.rarity.size() <= 30 &&
+             data.priceCoins is int && data.priceCoins >= 10 && data.priceCoins <= 100000 &&
+             data.remainingStock is int && data.remainingStock >= 0 && data.remainingStock <= 10000 &&
+             data.maxStock is int && data.maxStock >= 1 && data.maxStock <= 10000 &&
+             data.remainingStock <= data.maxStock &&
+             data.updateNote is string && data.updateNote.size() >= 1 && data.updateNote.size() <= 160 &&
+             data.active is bool &&
+             data.droppedByUid is string && data.droppedByUid.size() >= 1 && data.droppedByUid.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list, write: if false;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'displayName', 'coins', 'xp', 'level', 'rankPoints',
+                         'totalWins', 'totalKos', 'arcadeClears', 'storyChapter',
+                         'battlePassXp', 'battlePassPremium', 'claimedPassTiers',
+                         'ownedFighterIds', 'ownedAccessories', 'ownedMutations',
+                         'equippedAccessory', 'equippedMutation', 'healingPotions',
+                         'moneyBoostMatches', 'strengthBoostMatches', 'claimedDailyDay',
+                         'lastDailyClaimEpochDay', 'completedQuests', 'claimedEasterEggs',
+                         'selectedFighterId', 'selectedStage', 'highGraphics',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'displayName', 'coins', 'xp', 'level', 'rankPoints',
+                         'totalWins', 'totalKos', 'arcadeClears', 'storyChapter',
+                         'battlePassXp', 'battlePassPremium', 'claimedPassTiers',
+                         'ownedFighterIds', 'ownedAccessories', 'ownedMutations',
+                         'equippedAccessory', 'equippedMutation', 'healingPotions',
+                         'moneyBoostMatches', 'strengthBoostMatches', 'claimedDailyDay',
+                         'lastDailyClaimEpochDay', 'completedQuests', 'claimedEasterEggs',
+                         'selectedFighterId', 'selectedStage', 'highGraphics',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+      allow update: if isSignedIn() && isValidId(userId) && request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'displayName', 'coins', 'xp', 'level', 'rankPoints',
+                         'totalWins', 'totalKos', 'arcadeClears', 'storyChapter',
+                         'battlePassXp', 'battlePassPremium', 'claimedPassTiers',
+                         'ownedFighterIds', 'ownedAccessories', 'ownedMutations',
+                         'equippedAccessory', 'equippedMutation', 'healingPotions',
+                         'moneyBoostMatches', 'strengthBoostMatches', 'claimedDailyDay',
+                         'lastDailyClaimEpochDay', 'completedQuests', 'claimedEasterEggs',
+                         'selectedFighterId', 'selectedStage', 'highGraphics', 'updatedAt'
+                       ]);
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /ranked_profiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId);
+      allow list: if isSignedIn() && resource.data.rankPoints >= 0;
+      allow create: if isSignedIn() && isValidId(userId) && request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'fighterName', 'selectedFighterId', 'equippedAccessory', 'equippedMutation', 'level', 'rankPoints', 'wins', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fighterName', 'selectedFighterId', 'equippedAccessory', 'equippedMutation', 'level', 'rankPoints', 'wins', 'createdAt', 'updatedAt']) &&
+                       isValidRankedProfile(incoming());
+      allow update: if isSignedIn() && isValidId(userId) &&
+                       isValidRankedProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (request.auth.uid == userId || isAdmin()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fighterName', 'selectedFighterId', 'equippedAccessory', 'equippedMutation', 'level', 'rankPoints', 'wins', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(userId) && (request.auth.uid == userId || isAdmin());
+    }
+
+    match /duel_matches/{matchId} {
+      allow get: if isSignedIn() && isValidId(matchId);
+      allow list: if isSignedIn() && (
+        resource.data.status == 'OPEN' ||
+        resource.data.userId == request.auth.uid ||
+        resource.data.opponentUid == request.auth.uid
+      );
+      allow create: if isSignedIn() && isValidId(matchId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().keys().hasAll(['userId', 'challengerName', 'challengerFighterId', 'opponentUid', 'opponentName', 'opponentFighterId', 'status', 'winnerUid', 'pointsDelta', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'challengerName', 'challengerFighterId', 'opponentUid', 'opponentName', 'opponentFighterId', 'status', 'winnerUid', 'pointsDelta', 'createdAt', 'updatedAt']) &&
+                       isValidDuelMatch(incoming());
+      allow update: if isSignedIn() && isValidId(matchId) &&
+                       isValidDuelMatch(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isAdmin() ||
+                         (existing().status == 'OPEN' && (
+                           (existing().userId == request.auth.uid && incoming().status == 'COMPLETED' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'winnerUid', 'pointsDelta', 'updatedAt'])) ||
+                           (existing().userId != request.auth.uid && incoming().opponentUid == request.auth.uid &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['opponentUid', 'opponentName', 'opponentFighterId', 'status', 'winnerUid', 'pointsDelta', 'updatedAt']))
+                         ))
+                       );
+      allow delete: if isSignedIn() && isValidId(matchId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    match /trade_listings/{listingId} {
+      allow get: if isSignedIn() && isValidId(listingId);
+      allow list: if isSignedIn() && (
+        resource.data.status == 'OPEN' ||
+        resource.data.sellerUid == request.auth.uid ||
+        resource.data.buyerUid == request.auth.uid
+      );
+      allow create: if isSignedIn() && isValidId(listingId) &&
+                       incoming().sellerUid == request.auth.uid &&
+                       incoming().status == 'OPEN' &&
+                       incoming().buyerUid == '' &&
+                       incoming().keys().hasAll(['sellerUid', 'sellerName', 'offeredFighterId', 'offeredItemLabel', 'askingCoins', 'wantedFighterId', 'status', 'buyerUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['sellerUid', 'sellerName', 'offeredFighterId', 'offeredItemLabel', 'askingCoins', 'wantedFighterId', 'status', 'buyerUid', 'createdAt', 'updatedAt']) &&
+                       isValidTradeListing(incoming());
+      allow update: if isSignedIn() && isValidId(listingId) &&
+                       isValidTradeListing(incoming()) &&
+                       incoming().sellerUid == existing().sellerUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isAdmin() ||
+                         (existing().status == 'OPEN' && (
+                           (existing().sellerUid == request.auth.uid && incoming().status == 'CANCELLED' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+                           (existing().sellerUid != request.auth.uid && incoming().status == 'SOLD' && incoming().buyerUid == request.auth.uid &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'buyerUid', 'updatedAt']))
+                         ))
+                       );
+      allow delete: if isSignedIn() && isValidId(listingId) && (isAdmin() || (existing().sellerUid == request.auth.uid && existing().status == 'OPEN'));
+    }
+
+    match /live_events/{eventId} {
+      allow get: if isSignedIn() && isValidId(eventId);
+      allow list: if isSignedIn() && resource.data.active == true;
+      allow create: if isAdmin() && isValidId(eventId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['title', 'subtitle', 'versionTag', 'holidayTheme', 'featuredFighterId', 'bonusCoinsMult', 'active', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['title', 'subtitle', 'versionTag', 'holidayTheme', 'featuredFighterId', 'bonusCoinsMult', 'active', 'createdByUid', 'createdAt', 'updatedAt']) &&
+                       isValidLiveEvent(incoming());
+      allow update: if isAdmin() && isValidId(eventId) &&
+                       isValidLiveEvent(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'versionTag', 'holidayTheme', 'featuredFighterId', 'bonusCoinsMult', 'active', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(eventId);
+    }
+
+    match /live_stock/{dropId} {
+      allow get: if isSignedIn() && isValidId(dropId);
+      allow list: if isSignedIn() && resource.data.active == true;
+      allow create: if isAdmin() && isValidId(dropId) &&
+                       incoming().droppedByUid == request.auth.uid &&
+                       incoming().keys().hasAll(['fighterId', 'fighterName', 'rarity', 'priceCoins', 'remainingStock', 'maxStock', 'updateNote', 'active', 'droppedByUid', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['fighterId', 'fighterName', 'rarity', 'priceCoins', 'remainingStock', 'maxStock', 'updateNote', 'active', 'droppedByUid', 'createdAt', 'updatedAt']) &&
+                       isValidLiveStock(incoming());
+      allow update: if isSignedIn() && isValidId(dropId) &&
+                       isValidLiveStock(incoming()) &&
+                       incoming().droppedByUid == existing().droppedByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['fighterId', 'fighterName', 'rarity', 'priceCoins', 'remainingStock', 'maxStock', 'updateNote', 'active', 'updatedAt'])) ||
+                         (existing().active == true && existing().remainingStock > 0 &&
+                          incoming().remainingStock == existing().remainingStock - 1 &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['remainingStock', 'updatedAt']))
+                       );
+      allow delete: if isAdmin() && isValidId(dropId);
+    }
+  }
+}
